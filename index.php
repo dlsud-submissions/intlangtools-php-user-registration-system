@@ -27,7 +27,12 @@ if (isset($_POST["submit"])) {
         $stmt->bind_param("ss", $name, $email);
 
         if ($stmt->execute()) {
-            $_SESSION["message"] = "User added successfully!";
+            setcookie(
+        "last_username",
+        $name,
+        time() + (60 * 60 * 24 * 30),
+        "/"
+    );
         } else {
             $_SESSION["message"] = "Failed to add user.";
         }
@@ -78,6 +83,17 @@ if (isset($_POST["submit"])) {
 
     <?php endif; ?>
 
+    <?php if (isset($_COOKIE["last_username"])) : ?>
+
+<p class="welcome-back">
+    Welcome back,
+    <strong>
+        <?= htmlspecialchars($_COOKIE["last_username"]); ?>
+    </strong>!
+</p>
+
+<?php endif; ?>
+
     <form method="POST">
 
         <div class="form-group">
@@ -88,6 +104,7 @@ if (isset($_POST["submit"])) {
                 type="text"
                 id="name"
                 name="name"
+                value="<?= htmlspecialchars($_COOKIE['last_username'] ?? ''); ?>"
                 required>
 
         </div>
