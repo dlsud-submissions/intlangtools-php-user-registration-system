@@ -11,18 +11,45 @@ require_once "src/connect.php";
 
 if (isset($_GET["delete"])) {
 
-    $id = (int) $_GET["delete"];
+$id = (int) $_GET["delete"];
 
-    $stmt = $conn->prepare(
-        "DELETE FROM users WHERE id = ?"
-    );
+// Get the user's name before deleting
+$stmt = $conn->prepare(
+    "SELECT name FROM users WHERE id = ?"
+);
+
+$stmt->bind_param("i", $id);
+$stmt->execute();
+
+$result = $stmt->get_result();
+$user = $result->fetch_assoc();
+
+$stmt->close();
+
+// Delete the user
+$stmt = $conn->prepare(
+    "DELETE FROM users WHERE id = ?"
+);
 
     $stmt->bind_param("i", $id);
 
     if ($stmt->execute()) {
-        $_SESSION["message"] = "User deleted successfully!";
+        if (
+    isset($_COOKIE["last_username"]) &&
+    $user &&
+    $_COOKIE["last_username"] === $user["name"]
+) {
+    setcookie(
+        "last_username",
+        "",
+        time() - 3600,
+        "/"
+    );
+}
+
+$_SESSION["message"] = "User deleted successfully!";
     } else {
-        $_SESSION["message"] = "Failed to delete user.";
+        $_SESSION["message"] = "Failed to dele  te user.";
     }
 
     $stmt->close();
@@ -88,7 +115,14 @@ if (isset($_POST["update"])) {
 
     if ($stmt->execute()) {
 
-        $_SESSION["message"] = "User updated successfully!";
+    setcookie(
+        "last_username",
+        $name,
+        time() + (60 * 60 * 24 * 30),
+        "/"
+    );
+
+    $_SESSION["message"] = "User updated successfully!";
 
     } else {
 
