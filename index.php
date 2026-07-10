@@ -1,78 +1,128 @@
 <?php
 session_start();
 
-    require_once "src/connect.php";
+require_once "src/connect.php";
+
+/*
+|--------------------------------------------------------------------------
+| CREATE OPERATION
+|--------------------------------------------------------------------------
+*/
+
+if (isset($_POST["submit"])) {
+
+    $name = trim($_POST["name"]);
+    $email = trim($_POST["email"]);
+
+    if ($name === "" || $email === "") {
+
+        $_SESSION["message"] = "All fields are required.";
+
+    } else {
+
+        $stmt = $conn->prepare(
+            "INSERT INTO users (name, email) VALUES (?, ?)"
+        );
+
+        $stmt->bind_param("ss", $name, $email);
+
+        if ($stmt->execute()) {
+            $_SESSION["message"] = "User added successfully!";
+        } else {
+            $_SESSION["message"] = "Failed to add user.";
+        }
+
+        $stmt->close();
+    }
+
+    // Prevent duplicate form submission
+    header("Location: index.php");
+    exit;
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
     <title>PHP User Registration System</title>
 
-    <link rel="stylesheet" href="src/styles/index.css">
+    <link
+        rel="stylesheet"
+        href="src/styles/index.css">
+
 </head>
 
 <body>
 
-    <main class="container">
+<main class="container">
 
-        <h1>User Registration</h1>
+    <h1>User Registration</h1>
 
-        <!-- Session Message -->
-        <?php if (isset($_SESSION["message"])) : ?>
+    <?php if (isset($_SESSION["message"])) : ?>
 
-            <div class="message">
-                <?= $_SESSION["message"]; ?>
-            </div>
+        <div class="message">
 
-            <?php unset($_SESSION["message"]); ?>
+            <?= $_SESSION["message"]; ?>
 
-        <?php endif; ?>
+        </div>
 
-        <!-- Registration Form -->
-        <form method="POST">
+        <?php unset($_SESSION["message"]); ?>
 
-            <div class="form-group">
-                <label for="name">Name</label>
+    <?php endif; ?>
 
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    required>
-            </div>
+    <form method="POST">
 
-            <div class="form-group">
-                <label for="email">Email</label>
+        <div class="form-group">
 
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    required>
-            </div>
+            <label for="name">Name</label>
 
-            <button
-                type="submit"
-                name="submit">
-                Register
-            </button>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                required>
 
-        </form>
+        </div>
 
-        <hr>
+        <div class="form-group">
 
-        <h2>Registered Users</h2>
+            <label for="email">Email</label>
 
-        <!-- Users will appear here -->
-        <section class="users">
+            <input
+                type="email"
+                id="email"
+                name="email"
+                required>
 
-        </section>
+        </div>
 
-    </main>
+        <button
+            type="submit"
+            name="submit">
+
+            Register
+
+        </button>
+
+    </form>
+
+    <hr>
+
+    <h2>Registered Users</h2>
+
+    <section class="users">
+
+    </section>
+
+</main>
 
 </body>
 
