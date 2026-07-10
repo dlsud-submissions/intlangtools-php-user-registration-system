@@ -33,6 +33,77 @@ if (isset($_GET["delete"])) {
 
 /*
 |--------------------------------------------------------------------------
+| LOAD USER FOR EDIT
+|--------------------------------------------------------------------------
+*/
+
+$editing = false;
+$editUser = null;
+
+if (isset($_GET["edit"])) {
+
+    $editing = true;
+
+    $id = (int) $_GET["edit"];
+
+    $stmt = $conn->prepare(
+        "SELECT * FROM users WHERE id = ?"
+    );
+
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+
+    $result = $stmt->get_result();
+
+    $editUser = $result->fetch_assoc();
+
+    $stmt->close();
+}
+
+/*
+|--------------------------------------------------------------------------
+| UPDATE OPERATION
+|--------------------------------------------------------------------------
+*/
+
+if (isset($_POST["update"])) {
+
+    $id = (int) $_POST["id"];
+
+    $name = trim($_POST["name"]);
+    $email = trim($_POST["email"]);
+
+    $stmt = $conn->prepare(
+        "UPDATE users
+         SET name = ?, email = ?
+         WHERE id = ?"
+    );
+
+    $stmt->bind_param(
+        "ssi",
+        $name,
+        $email,
+        $id
+    );
+
+    if ($stmt->execute()) {
+
+        $_SESSION["message"] = "User updated successfully!";
+
+    } else {
+
+        $_SESSION["message"] = "Failed to update user.";
+
+    }
+
+    $stmt->close();
+
+    header("Location: index.php");
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
 | CREATE OPERATION
 |--------------------------------------------------------------------------
 */
@@ -124,6 +195,11 @@ if (isset($_POST["submit"])) {
 
     <form method="POST">
 
+    <input
+    type="hidden"
+    name="id"
+    value="<?= $editUser["id"] ?? ""; ?>">
+
         <div class="form-group">
 
             <label for="name">Name</label>
@@ -132,7 +208,10 @@ if (isset($_POST["submit"])) {
                 type="text"
                 id="name"
                 name="name"
-                value="<?= htmlspecialchars($_COOKIE['last_username'] ?? ''); ?>"
+                value="<?= htmlspecialchars(
+    $editUser["name"]
+    ?? ($_COOKIE["last_username"] ?? "")
+); ?>"
                 required>
 
         </div>
@@ -142,20 +221,35 @@ if (isset($_POST["submit"])) {
             <label for="email">Email</label>
 
             <input
-                type="email"
-                id="email"
-                name="email"
-                required>
+    type="email"
+    id="email"
+    name="email"
+    value="<?= htmlspecialchars($editUser["email"] ?? ""); ?>"
+    required>
 
         </div>
 
-        <button
-            type="submit"
-            name="submit">
+        <?php if ($editing) : ?>
 
-            Register
+<button
+    type="submit"
+    name="update">
 
-        </button>
+    Update User
+
+</button>
+
+<?php else : ?>
+
+<button
+    type="submit"
+    name="submit">
+
+    Register
+
+</button>
+
+<?php endif; ?>
 
     </form>
 
@@ -186,6 +280,14 @@ if ($result->num_rows > 0) :
 <p>
     <?= htmlspecialchars($row["email"]); ?>
 </p>
+
+<a
+    class="edit-btn"
+    href="?edit=<?= $row["id"]; ?>">
+
+    Edit
+
+</a>
 
 <a
     class="delete-btn"
