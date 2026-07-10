@@ -5,6 +5,34 @@ require_once "src/connect.php";
 
 /*
 |--------------------------------------------------------------------------
+| DELETE OPERATION
+|--------------------------------------------------------------------------
+*/
+
+if (isset($_GET["delete"])) {
+
+    $id = (int) $_GET["delete"];
+
+    $stmt = $conn->prepare(
+        "DELETE FROM users WHERE id = ?"
+    );
+
+    $stmt->bind_param("i", $id);
+
+    if ($stmt->execute()) {
+        $_SESSION["message"] = "User deleted successfully!";
+    } else {
+        $_SESSION["message"] = "Failed to delete user.";
+    }
+
+    $stmt->close();
+
+    header("Location: index.php");
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
 | CREATE OPERATION
 |--------------------------------------------------------------------------
 */
@@ -149,17 +177,26 @@ if ($result->num_rows > 0) :
 
 ?>
 
-    <article class="user-card">
+<article class="user-card">
 
-        <h3>
-            <?= htmlspecialchars($row["name"]); ?>
-        </h3>
+<h3>
+    <?= htmlspecialchars($row["name"]); ?>
+</h3>
 
-        <p>
-            <?= htmlspecialchars($row["email"]); ?>
-        </p>
+<p>
+    <?= htmlspecialchars($row["email"]); ?>
+</p>
 
-    </article>
+<a
+    class="delete-btn"
+    href="?delete=<?= $row["id"]; ?>"
+    onclick="return confirm('Delete this user?');">
+
+    Delete
+
+</a>
+
+</article>
 
 <?php
 
