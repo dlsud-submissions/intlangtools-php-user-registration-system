@@ -1,5 +1,79 @@
 <?php
+session_start();
 
-require_once "src/connect.php";
+    require_once "src/connect.php";
+?>
 
-echo "<h1>Database Connected Successfully!</h1>";
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP User Registration System</title>
+
+    <link rel="stylesheet" href="src/styles/index.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1>User Registration</h1>
+
+        <!-- Session Message -->
+        <?php if (isset($_SESSION["message"])) : ?>
+
+            <div class="message">
+                <?= $_SESSION["message"]; ?>
+            </div>
+
+            <?php unset($_SESSION["message"]); ?>
+
+        <?php endif; ?>
+
+        <!-- Registration Form -->
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="name">Name</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    required>
+            </div>
+
+            <button
+                type="submit"
+                name="submit">
+                Register
+            </button>
+
+        </form>
+
+        <hr>
+
+        <h2>Registered Users</h2>
+
+        <!-- Users will appear here -->
+        <section class="users">
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
