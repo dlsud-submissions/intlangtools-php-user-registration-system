@@ -10,44 +10,34 @@ require_once "src/connect.php";
 */
 
 if (isset($_GET["delete"])) {
+    $id = (int) $_GET["delete"];
 
-$id = (int) $_GET["delete"];
+    // Get the user's name before deleting
+    $stmt = $conn->prepare("SELECT name FROM users WHERE id = ?");
 
-// Get the user's name before deleting
-$stmt = $conn->prepare(
-    "SELECT name FROM users WHERE id = ?"
-);
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
 
-$stmt->bind_param("i", $id);
-$stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
 
-$result = $stmt->get_result();
-$user = $result->fetch_assoc();
+    $stmt->close();
 
-$stmt->close();
-
-// Delete the user
-$stmt = $conn->prepare(
-    "DELETE FROM users WHERE id = ?"
-);
+    // Delete the user
+    $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
 
     $stmt->bind_param("i", $id);
 
     if ($stmt->execute()) {
         if (
-    isset($_COOKIE["last_username"]) &&
-    $user &&
-    $_COOKIE["last_username"] === $user["name"]
-) {
-    setcookie(
-        "last_username",
-        "",
-        time() - 3600,
-        "/"
-    );
-}
+            isset($_COOKIE["last_username"]) &&
+            $user &&
+            $_COOKIE["last_username"] === $user["name"]
+        ) {
+            setcookie("last_username", "", time() - 3600, "/");
+        }
 
-$_SESSION["message"] = "User deleted successfully!";
+        $_SESSION["message"] = "User deleted successfully!";
     } else {
         $_SESSION["message"] = "Failed to dele  te user.";
     }
@@ -55,7 +45,7 @@ $_SESSION["message"] = "User deleted successfully!";
     $stmt->close();
 
     header("Location: index.php");
-    exit;
+    exit();
 }
 
 /*
@@ -68,14 +58,11 @@ $editing = false;
 $editUser = null;
 
 if (isset($_GET["edit"])) {
-
     $editing = true;
 
     $id = (int) $_GET["edit"];
 
-    $stmt = $conn->prepare(
-        "SELECT * FROM users WHERE id = ?"
-    );
+    $stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
 
     $stmt->bind_param("i", $id);
     $stmt->execute();
@@ -94,7 +81,6 @@ if (isset($_GET["edit"])) {
 */
 
 if (isset($_POST["update"])) {
-
     $id = (int) $_POST["id"];
 
     $name = trim($_POST["name"]);
@@ -106,34 +92,20 @@ if (isset($_POST["update"])) {
          WHERE id = ?"
     );
 
-    $stmt->bind_param(
-        "ssi",
-        $name,
-        $email,
-        $id
-    );
+    $stmt->bind_param("ssi", $name, $email, $id);
 
     if ($stmt->execute()) {
+        setcookie("last_username", $name, time() + 60 * 60 * 24 * 30, "/");
 
-    setcookie(
-        "last_username",
-        $name,
-        time() + (60 * 60 * 24 * 30),
-        "/"
-    );
-
-    $_SESSION["message"] = "User updated successfully!";
-
+        $_SESSION["message"] = "User updated successfully!";
     } else {
-
         $_SESSION["message"] = "Failed to update user.";
-
     }
 
     $stmt->close();
 
     header("Location: index.php");
-    exit;
+    exit();
 }
 
 /*
@@ -143,29 +115,18 @@ if (isset($_POST["update"])) {
 */
 
 if (isset($_POST["submit"])) {
-
     $name = trim($_POST["name"]);
     $email = trim($_POST["email"]);
 
     if ($name === "" || $email === "") {
-
         $_SESSION["message"] = "All fields are required.";
-
     } else {
-
-        $stmt = $conn->prepare(
-            "INSERT INTO users (name, email) VALUES (?, ?)"
-        );
+        $stmt = $conn->prepare("INSERT INTO users (name, email) VALUES (?, ?)");
 
         $stmt->bind_param("ss", $name, $email);
 
         if ($stmt->execute()) {
-            setcookie(
-        "last_username",
-        $name,
-        time() + (60 * 60 * 24 * 30),
-        "/"
-    );
+            setcookie("last_username", $name, time() + 60 * 60 * 24 * 30, "/");
         } else {
             $_SESSION["message"] = "Failed to add user.";
         }
@@ -175,7 +136,7 @@ if (isset($_POST["submit"])) {
 
     // Prevent duplicate form submission
     header("Location: index.php");
-    exit;
+    exit();
 }
 ?>
 
@@ -204,11 +165,11 @@ if (isset($_POST["submit"])) {
 
     <h1>User Registration</h1>
 
-    <?php if (isset($_SESSION["message"])) : ?>
+    <?php if (isset($_SESSION["message"])): ?>
 
         <div class="message">
 
-            <?= $_SESSION["message"]; ?>
+            <?= $_SESSION["message"] ?>
 
         </div>
 
@@ -216,12 +177,12 @@ if (isset($_POST["submit"])) {
 
     <?php endif; ?>
 
-    <?php if (isset($_COOKIE["last_username"])) : ?>
+    <?php if (isset($_COOKIE["last_username"])): ?>
 
 <p class="welcome-back">
     Welcome back,
     <strong>
-        <?= htmlspecialchars($_COOKIE["last_username"]); ?>
+        <?= htmlspecialchars($_COOKIE["last_username"]) ?>
     </strong>!
 </p>
 
@@ -232,7 +193,7 @@ if (isset($_POST["submit"])) {
     <input
     type="hidden"
     name="id"
-    value="<?= $editUser["id"] ?? ""; ?>">
+    value="<?= $editUser["id"] ?? "" ?>">
 
         <div class="form-group">
 
@@ -243,9 +204,8 @@ if (isset($_POST["submit"])) {
                 id="name"
                 name="name"
                 value="<?= htmlspecialchars(
-    $editUser["name"]
-    ?? ($_COOKIE["last_username"] ?? "")
-); ?>"
+                    $editUser["name"] ?? ($_COOKIE["last_username"] ?? "")
+                ) ?>"
                 required>
 
         </div>
@@ -258,12 +218,12 @@ if (isset($_POST["submit"])) {
     type="email"
     id="email"
     name="email"
-    value="<?= htmlspecialchars($editUser["email"] ?? ""); ?>"
+    value="<?= htmlspecialchars($editUser["email"] ?? "") ?>"
     required>
 
         </div>
 
-        <?php if ($editing) : ?>
+        <?php if ($editing): ?>
 
 <button
     type="submit"
@@ -273,7 +233,7 @@ if (isset($_POST["submit"])) {
 
 </button>
 
-<?php else : ?>
+<?php else: ?>
 
 <button
     type="submit"
@@ -294,30 +254,24 @@ if (isset($_POST["submit"])) {
     <section class="users">
 
 <?php
+$result = $conn->query("SELECT * FROM users ORDER BY id DESC");
 
-$result = $conn->query(
-    "SELECT * FROM users ORDER BY id DESC"
-);
-
-if ($result->num_rows > 0) :
-
-    while ($row = $result->fetch_assoc()) :
-
-?>
+if ($result->num_rows > 0):
+    while ($row = $result->fetch_assoc()): ?>
 
 <article class="user-card">
 
 <h3>
-    <?= htmlspecialchars($row["name"]); ?>
+    <?= htmlspecialchars($row["name"]) ?>
 </h3>
 
 <p>
-    <?= htmlspecialchars($row["email"]); ?>
+    <?= htmlspecialchars($row["email"]) ?>
 </p>
 
 <a
     class="edit-btn"
-    href="?edit=<?= $row["id"]; ?>">
+    href="?edit=<?= $row["id"] ?>">
 
     Edit
 
@@ -325,7 +279,7 @@ if ($result->num_rows > 0) :
 
 <a
     class="delete-btn"
-    href="?delete=<?= $row["id"]; ?>"
+    href="?delete=<?= $row["id"] ?>"
     onclick="return confirm('Delete this user?');">
 
     Delete
@@ -334,17 +288,15 @@ if ($result->num_rows > 0) :
 
 </article>
 
-<?php
-
-    endwhile;
-
-else :
-
-?>
+<?php endwhile;
+else:
+     ?>
 
     <p>No registered users yet.</p>
 
-<?php endif; ?>
+<?php
+endif;
+?>
 
 </section>
 
