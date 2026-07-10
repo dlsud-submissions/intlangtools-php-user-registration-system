@@ -120,7 +120,43 @@ if (isset($_POST["submit"])) {
 
     <section class="users">
 
-    </section>
+<?php
+
+$result = $conn->query(
+    "SELECT * FROM users ORDER BY id DESC"
+);
+
+if ($result->num_rows > 0) :
+
+    while ($row = $result->fetch_assoc()) :
+
+?>
+
+    <article class="user-card">
+
+        <h3>
+            <?= htmlspecialchars($row["name"]); ?>
+        </h3>
+
+        <p>
+            <?= htmlspecialchars($row["email"]); ?>
+        </p>
+
+    </article>
+
+<?php
+
+    endwhile;
+
+else :
+
+?>
+
+    <p>No registered users yet.</p>
+
+<?php endif; ?>
+
+</section>
 
 </main>
 
